@@ -11,7 +11,7 @@
 | `postgres/` | `postgres` | 127.0.0.1:5432 | `POSTGRES_PASSWORD` |
 | `redis/` | `redis` | 127.0.0.1:6379 | `REDIS_PASSWORD` |
 | `nginx-proxy-manager/` | `nginx-proxy-manager` | 80、443、127.0.0.1:81 | `NPM_ADMIN_PASSWORD` |
-| `scripts/` | `install-docker.sh`、`gen-env.sh` | — | — |
+| `scripts/` | `install-docker.sh`、`gen-env.sh`、`ensure-docker.sh` | — | — |
 
 ## 首次部署（宿主机）
 
@@ -27,7 +27,14 @@ cd ../updates && ./up.sh
 cd ../nginx-proxy-manager && ./up.sh
 ```
 
-每个目录的 `./up.sh`：没有 `.env` 时先调用 `scripts/gen-env.sh <目录>` 从 `.env.example` 生成 `.env`（`CHANGE_ME` 替换为 `openssl rand -hex 24` 随机值，权限 600），然后 `docker compose up -d`。也可以直接 `docker compose up -d`，但需要自己先建 `.env`。
+每个目录的 `./up.sh` 先做 Docker 前置检查（`scripts/ensure-docker.sh` 的 `ensure_docker`）：
+
+1. 没有 `docker` 命令 → 自动用 root / `sudo` 执行 `scripts/install-docker.sh` 安装；
+2. 检查 `docker compose` 插件可用；
+3. 检查 Docker 守护进程可连接（连不上时尝试 `systemctl start docker`）；
+4. `dooseen-net` 网络不存在则自动创建。
+
+检查通过后，没有 `.env` 时调用 `scripts/gen-env.sh <目录>` 从 `.env.example` 生成 `.env`（`CHANGE_ME` 替换为 `openssl rand -hex 24` 随机值，权限 600），然后 `docker compose up -d`。Docker 检查失败时不会生成 `.env`。也可以直接 `docker compose up -d`，但需要自己先建 `.env`。
 
 ## 密钥怎么处理（重点）
 
