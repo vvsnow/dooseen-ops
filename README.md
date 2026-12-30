@@ -17,6 +17,7 @@
 
 ```bash
 # 1. 安装 Docker、Compose 插件，创建共享网络 dooseen-net
+#    默认走阿里云镜像源（国内机器直连 download.docker.com 会被重置）；可用 DOCKER_MIRROR=xxx 覆盖
 sudo ./scripts/install-docker.sh
 
 # 2. 按需启动，每个目录独立启停

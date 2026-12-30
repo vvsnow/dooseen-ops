@@ -11,8 +11,10 @@ fi
 if command -v docker >/dev/null 2>&1; then
   echo "Docker 已安装：$(docker --version)"
 else
-  echo "开始安装 Docker（使用官方 get.docker.com 脚本）..."
-  curl -fsSL https://get.docker.com | sh
+  # 默认走阿里云镜像：国内服务器直连 download.docker.com 会被重置
+  mirror="${DOCKER_MIRROR:-Aliyun}"
+  echo "开始安装 Docker（get.docker.com，镜像源 $mirror）..."
+  curl -fsSL https://get.docker.com | sh -s -- --mirror "$mirror"
 fi
 
 systemctl enable --now docker 2>/dev/null || true
