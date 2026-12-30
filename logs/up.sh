@@ -7,5 +7,7 @@ ensure_docker
 if [[ ! -f .env ]]; then
   ../scripts/gen-env.sh logs
 fi
+source ../scripts/prepare-data.sh
+prepare_data_dir "loki:10001" "grafana:472"
 docker compose up -d
 docker compose ps

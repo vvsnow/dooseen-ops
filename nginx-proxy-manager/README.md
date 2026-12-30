@@ -27,7 +27,7 @@ cd nginx-proxy-manager
 ## 数据目录
 
 - 默认 `./data`（`/data`）和 `./data/letsencrypt`（`/etc/letsencrypt`），可用 `OPS_DATA_DIR` 指向仓库外（如 `/srv/dooseen/ops-data/nginx-proxy-manager`）。
-- Linux 下 bind mount 属主为 root（容器内以 root 运行），一般无需调整。
+- 容器内以 root（uid 0）运行，`./up.sh` 会自动创建数据目录并保持属主为 root。
 
 ## 端口占用
 

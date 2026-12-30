@@ -7,5 +7,7 @@ ensure_docker
 if [[ ! -f .env ]]; then
   ../scripts/gen-env.sh nginx-proxy-manager
 fi
+source ../scripts/prepare-data.sh
+prepare_data_dir ":0"
 docker compose up -d
 docker compose ps

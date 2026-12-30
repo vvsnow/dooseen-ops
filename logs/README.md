@@ -26,7 +26,7 @@ cd logs
 ## 数据目录
 
 - 默认 `./data/loki`、`./data/grafana`，可用 `.env` 里的 `OPS_DATA_DIR` 指向仓库外（如 `/srv/dooseen/ops-data/logs`）。
-- Linux 下 bind mount 需调整属主：Loki uid 10001、Grafana uid 472（`chown -R 10001:10001 .../loki`、`chown -R 472:472 .../grafana`）。
+- `./up.sh` 会自动创建 `loki`、`grafana` 子目录并把属主设为 Loki uid 10001、Grafana uid 472（直接 `docker compose up -d` 时需自行 `chown -R 10001:10001 .../loki`、`chown -R 472:472 .../grafana`）。
 - 日志保留 30 天（`loki-config.yaml` 的 `retention_period: 720h`）。
 
 ## 网络

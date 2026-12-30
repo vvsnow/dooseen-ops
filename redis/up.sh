@@ -7,5 +7,7 @@ ensure_docker
 if [[ ! -f .env ]]; then
   ../scripts/gen-env.sh redis
 fi
+source ../scripts/prepare-data.sh
+prepare_data_dir ":999"
 docker compose up -d
 docker compose ps

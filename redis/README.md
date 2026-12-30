@@ -28,7 +28,7 @@ cd redis
 ## 数据目录
 
 - 默认 `./data`，可用 `OPS_DATA_DIR` 指向仓库外。
-- Linux 下 bind mount 属主为 uid 999（`chown -R 999:999 ...`）。
+- `./up.sh` 会自动创建数据目录并把属主设为 uid 999（直接 `docker compose up -d` 时需自行 `chown -R 999:999 ...`）。
 
 ## 停止
 

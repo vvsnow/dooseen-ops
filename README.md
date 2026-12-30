@@ -35,7 +35,7 @@ cd ../nginx-proxy-manager && ./up.sh
 3. 检查 Docker 守护进程可连接（连不上时尝试 `systemctl start docker`）；
 4. `dooseen-net` 网络不存在则自动创建。
 
-检查通过后，没有 `.env` 时调用 `scripts/gen-env.sh <目录>` 从 `.env.example` 生成 `.env`（`CHANGE_ME` 替换为 `openssl rand -hex 24` 随机值，权限 600），然后 `docker compose up -d`。Docker 检查失败时不会生成 `.env`。也可以直接 `docker compose up -d`，但需要自己先建 `.env`。
+检查通过后，没有 `.env` 时调用 `scripts/gen-env.sh <目录>` 从 `.env.example` 生成 `.env`（`CHANGE_ME` 替换为 `openssl rand -hex 24` 随机值，权限 600）。随后 `scripts/prepare-data.sh` 的 `prepare_data_dir` 按 `OPS_DATA_DIR` 创建数据目录并设好容器运行用户的属主（Loki 10001、Grafana 472、Postgres/Redis 999；属主已正确时跳过），然后 `docker compose up -d`。Docker 检查失败时不会生成 `.env`。也可以直接 `docker compose up -d`，但需要自己先建 `.env` 和数据目录。
 
 ## 密钥怎么处理（重点）
 
