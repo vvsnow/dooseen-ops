@@ -1,0 +1,10 @@
+# 由 Git 自动识别文本文件
+* text=auto
+
+# Shell 脚本必须使用 LF
+*.sh text eol=lf
+
+# Docker 相关文件统一使用 LF
+Dockerfile text eol=lf
+docker-compose*.yml text eol=lf
+docker-compose*.yaml text eol=lf

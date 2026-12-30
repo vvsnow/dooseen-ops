@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# 启动 Redis。可重复执行：没有 .env 会先生成随机密码。
+set -euo pipefail
+cd "$(dirname "$0")"
+if [[ ! -f .env ]]; then
+  ../scripts/gen-env.sh redis
+fi
+docker compose up -d
+docker compose ps

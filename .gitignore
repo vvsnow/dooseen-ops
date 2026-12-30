@@ -1,0 +1,13 @@
+# 真实密钥文件：只保留模板
+.env
+.env.*
+!.env.example
+
+# 持久化数据
+**/data/
+nginx-proxy-manager/letsencrypt/
+
+# 编辑器
+.vs/
+.vscode/
+*.log
