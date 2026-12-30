@@ -12,20 +12,40 @@ if command -v docker >/dev/null 2>&1; then
   echo "Docker 已安装：$(docker --version)"
 else
   # 用 apt 直接配置 Docker 官方源（download.docker.com）；国内机器可设 DOCKER_REPO_URL 换镜像源
+  # 国内链路偶发 Connection reset：下载密钥重试多次，apt 本身也带重试
   repo_url="${DOCKER_REPO_URL:-https://download.docker.com/linux}"
+  retries="${DOCKER_RETRIES:-5}"
   distro="$(. /etc/os-release && echo "${ID:-ubuntu}")"
   codename="$(. /etc/os-release && echo "${VERSION_CODENAME:-$(lsb_release -cs 2>/dev/null || echo noble)}")"
   echo "开始安装 Docker（Docker 官方源：$repo_url/$distro）..."
   export DEBIAN_FRONTEND=noninteractive
-  apt-get -qq update
-  apt-get -qq install -y ca-certificates curl gnupg
+  apt-get -qq -o Acquire::Retries=3 update
+  apt-get -qq -o Acquire::Retries=3 install -y ca-certificates curl gnupg
   install -m 0755 -d /etc/apt/keyrings
-  curl -fsSL "$repo_url/$distro/gpg" | gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
+
+  key_url="$repo_url/$distro/gpg"
+  key_tmp="$(mktemp)"
+  ok=0
+  for i in $(seq 1 "$retries"); do
+    if curl -fsSL --connect-timeout 10 -o "$key_tmp" "$key_url" && [[ -s "$key_tmp" ]]; then
+      ok=1
+      break
+    fi
+    echo "下载 GPG 密钥失败（第 $i/$retries 次），重试..."
+    sleep 2
+  done
+  if [[ "$ok" -ne 1 ]]; then
+    rm -f "$key_tmp"
+    echo "无法从 $key_url 下载 GPG 密钥，请检查网络或设置 DOCKER_REPO_URL 换镜像源" >&2
+    exit 1
+  fi
+  gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg "$key_tmp"
+  rm -f "$key_tmp"
   chmod a+r /etc/apt/keyrings/docker.gpg
   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] $repo_url/$distro $codename stable" \
     > /etc/apt/sources.list.d/docker.list
-  apt-get -qq update
-  apt-get -qq install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  apt-get -qq -o Acquire::Retries=3 update
+  apt-get -qq -o Acquire::Retries=3 install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 fi
 
 systemctl enable --now docker 2>/dev/null || true
