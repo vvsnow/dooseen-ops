@@ -11,10 +11,21 @@ fi
 if command -v docker >/dev/null 2>&1; then
   echo "Docker 已安装：$(docker --version)"
 else
-  # 默认走阿里云镜像：国内服务器直连 download.docker.com 会被重置
-  mirror="${DOCKER_MIRROR:-Aliyun}"
-  echo "开始安装 Docker（get.docker.com，镜像源 $mirror）..."
-  curl -fsSL https://get.docker.com | sh -s -- --mirror "$mirror"
+  # 不依赖 get.docker.com（国内机器会被连接重置），直接用阿里云 Docker CE 镜像源安装
+  repo_url="${DOCKER_REPO_URL:-https://mirrors.aliyun.com/docker-ce/linux}"
+  distro="$(. /etc/os-release && echo "${ID:-ubuntu}")"
+  codename="$(. /etc/os-release && echo "${VERSION_CODENAME:-$(lsb_release -cs 2>/dev/null || echo noble)}")"
+  echo "开始安装 Docker（阿里云镜像源：$repo_url/$distro）..."
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get -qq update
+  apt-get -qq install -y ca-certificates curl gnupg
+  install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL "$repo_url/$distro/gpg" | gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
+  chmod a+r /etc/apt/keyrings/docker.gpg
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] $repo_url/$distro $codename stable" \
+    > /etc/apt/sources.list.d/docker.list
+  apt-get -qq update
+  apt-get -qq install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 fi
 
 systemctl enable --now docker 2>/dev/null || true
