@@ -11,8 +11,8 @@ fi
 if command -v docker >/dev/null 2>&1; then
   echo "Docker 已安装：$(docker --version)"
 else
-  # 用 apt 直接配置 Docker 官方源（download.docker.com）；国内机器可设 DOCKER_REPO_URL 换镜像源
-  # 国内链路偶发 Connection reset：下载密钥重试多次，apt 本身也带重试
+  # 用 apt 直接配置 Docker 官方源（download.docker.com）；直连不畅时可设 DOCKER_REPO_URL 换镜像源
+  # 下载密钥带重试：链路偶发连接重置时不至于一次失败就退出
   repo_url="${DOCKER_REPO_URL:-https://download.docker.com/linux}"
   retries="${DOCKER_RETRIES:-5}"
   distro="$(. /etc/os-release && echo "${ID:-ubuntu}")"

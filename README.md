@@ -17,7 +17,7 @@
 
 ```bash
 # 1. 安装 Docker、Compose 插件，创建共享网络 dooseen-net
-#    用 apt 直接配置 Docker 官方源（download.docker.com）安装；国内机器可用 DOCKER_REPO_URL 换镜像源
+#    用 apt 直接配置 Docker 官方源（download.docker.com）安装；直连不畅时可用 DOCKER_REPO_URL 换镜像源
 sudo ./scripts/install-docker.sh
 
 # 2. 按需启动，每个目录独立启停
