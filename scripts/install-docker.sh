@@ -11,11 +11,11 @@ fi
 if command -v docker >/dev/null 2>&1; then
   echo "Docker 已安装：$(docker --version)"
 else
-  # 不依赖 get.docker.com（国内机器会被连接重置），直接用阿里云 Docker CE 镜像源安装
-  repo_url="${DOCKER_REPO_URL:-https://mirrors.aliyun.com/docker-ce/linux}"
+  # 用 apt 直接配置 Docker 官方源（download.docker.com）；国内机器可设 DOCKER_REPO_URL 换镜像源
+  repo_url="${DOCKER_REPO_URL:-https://download.docker.com/linux}"
   distro="$(. /etc/os-release && echo "${ID:-ubuntu}")"
   codename="$(. /etc/os-release && echo "${VERSION_CODENAME:-$(lsb_release -cs 2>/dev/null || echo noble)}")"
-  echo "开始安装 Docker（阿里云镜像源：$repo_url/$distro）..."
+  echo "开始安装 Docker（Docker 官方源：$repo_url/$distro）..."
   export DEBIAN_FRONTEND=noninteractive
   apt-get -qq update
   apt-get -qq install -y ca-certificates curl gnupg
