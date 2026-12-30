@@ -6,7 +6,7 @@
 
 | 目录 | 容器 | 端口 | 需要密钥 |
 | --- | --- | --- | --- |
-| `logs/` | `logging-loki`、`logging-grafana`（两个容器一个脚本） | 127.0.0.1:3100、127.0.0.1:3000 | `GRAFANA_ADMIN_PASSWORD` |
+| `logs/` | `logging-loki`、`logging-grafana`（两个容器一个脚本） | 0.0.0.0:3100、127.0.0.1:3000 | `GRAFANA_ADMIN_PASSWORD` |
 | `updates/` | `updates-nginx` | 127.0.0.1:8092 | 无 |
 | `postgres/` | `postgres` | 127.0.0.1:5432 | `POSTGRES_PASSWORD` |
 | `redis/` | `redis` | 127.0.0.1:6379 | `REDIS_PASSWORD` |
@@ -83,6 +83,6 @@ docker compose 读同目录 .env → 把 ${变量} 替换进容器 environment
 
 ## 容器与宿主机边界
 
-- 除 `nginx-proxy-manager` 的 80/443 外，所有端口都绑定 `127.0.0.1`，外部访问统一走 NPM 反代。
+- 除 `nginx-proxy-manager` 的 80/443 和 `logs` 的 Loki `0.0.0.0:3100`（对外日志推送，无鉴权）外，所有端口都绑定 `127.0.0.1`，外部访问统一走 NPM 反代。
 - 所有服务都加入共享网络 `dooseen-net`（`external: true`），容器之间用服务名互访（如 `postgres:5432`、`redis:6379`、`loki:3100`）。
 - 每个目录一个 Compose 项目（`name:`），独立 `up/down`；`docker compose down` 只删本目录容器，不会删共享网络。
